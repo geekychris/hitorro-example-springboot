@@ -12,8 +12,8 @@ services:
     container_name: hitorro-app-ui
     ports:
       - "8080:8080"    # HTTP API + React UI
-      - "9000:9000"    # Telnet CLI
-      - "9022:9022"    # SSH CLI
+      # - "9000:9000"  (CLI is off by default; uncomment only with HITORRO_CLI_ENABLED=true)    # Telnet CLI
+      # - "9022:9022"  (CLI is off by default; uncomment only with HITORRO_CLI_ENABLED=true)    # SSH CLI
     environment:
       # Spring Profile
       - SPRING_PROFILES_ACTIVE=docker

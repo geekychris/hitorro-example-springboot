@@ -36,8 +36,8 @@ services:
         condition: service_healthy
     ports:
       - "8080:8080"
-      - "9000:9000"
-      - "9022:9022"
+      # - "9000:9000"  (CLI is off by default; uncomment only with HITORRO_CLI_ENABLED=true)
+      # - "9022:9022"  (CLI is off by default; uncomment only with HITORRO_CLI_ENABLED=true)
     environment:
       - SPRING_PROFILES_ACTIVE=docker-postgres
       - HT_BIN=/opt/hitorro

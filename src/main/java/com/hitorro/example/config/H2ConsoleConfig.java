@@ -24,6 +24,7 @@ package com.hitorro.example.config;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
@@ -38,7 +39,9 @@ import org.springframework.security.web.SecurityFilterChain;
  * This configuration creates a SecurityFilterChain that allows the H2 console
  * to function properly while maintaining security for the rest of the application.
  * 
- * WARNING: Only enable this in development/testing environments!
+ * Everything except health and static assets requires HTTP basic authentication. Set
+ * spring.security.user.name/password (otherwise Spring Boot generates a password at startup).
+ * The H2 console is disabled unless the "dev" profile is active.
  */
 @Configuration
 @EnableWebSecurity
@@ -47,15 +50,15 @@ public class H2ConsoleConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
-            // Allow all requests (no authentication required)
-            // For production, you'd want to secure specific endpoints
+            // Only health and the static UI are public; everything else (API, actuator,
+            // H2 console, swagger) requires authentication.
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/h2-console/**", "/api/**", "/actuator/**",
-                        "/swagger-ui/**", "/v3/api-docs/**",
+                .requestMatchers("/actuator/health", "/actuator/health/**",
                         "/", "/index.html", "/assets/**", "/*.js", "/*.css").permitAll()
-                .anyRequest().permitAll()
+                .anyRequest().authenticated()
             )
-            // Disable CSRF for H2 console and API
+            .httpBasic(Customizer.withDefaults())
+            // CSRF is ignored for the (basic-auth, stateless) API and the H2 console only
             .csrf(csrf -> csrf
                 .ignoringRequestMatchers("/h2-console/**", "/api/**")
             )

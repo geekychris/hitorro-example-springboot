@@ -73,7 +73,7 @@ management:
       base-path: /actuator
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
   health:
     diskspace:
       enabled: true
@@ -121,7 +121,7 @@ hitorro:
       base-path: /api/commands
   
   cli:
-    native-enabled: true
+    native-enabled: ${HITORRO_CLI_ENABLED:false}  # opt-in; telnet/ssh are unauthenticated-exposure risks
     telnet-port: 9000
     ssh-port: 9022
     spring-shell-enabled: false

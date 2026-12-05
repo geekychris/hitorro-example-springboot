@@ -36,13 +36,25 @@ This example showcases:
    mvn spring-boot:run
    ```
 
+> **Security defaults (HITORRO-22).** The telnet/SSH CLI and the H2 console are **off by default**, and every
+> endpoint except `/actuator/health` and the static UI requires HTTP basic auth (`/api/**`, other actuator
+> endpoints, Swagger, `/v3/api-docs`). Set credentials with `SPRING_SECURITY_USER_NAME` and
+> `SPRING_SECURITY_USER_PASSWORD`; there is no committed default password, and if you set none Spring Boot
+> prints a random one at startup. The bundled React UI calls `/api` same-origin, so the browser prompts for
+> these credentials once. Health details are shown only to authenticated callers.
+>
+> Local-dev opt-in: `SPRING_PROFILES_ACTIVE=dev` enables the H2 console (still behind basic auth) and the CLI
+> (telnet 5050, SSH 5022) and binds the web server to 127.0.0.1. The CLI library's bind address is not
+> configurable here, so firewall those ports. Docker: set `H2_CONSOLE_ENABLED=true` and/or `HITORRO_CLI_ENABLED=true`
+> to opt in; the H2 console has `web-allow-others: false`, so it is reachable only from inside the container.
+
 2. **Access the application**:
    - **React UI**: http://localhost:8080 (served by Spring Boot)
-   - **H2 Console**: http://localhost:8080/h2-console
+   - **H2 Console**: http://localhost:8080/h2-console (dev profile only, see note above)
    - **Swagger UI**: http://localhost:8080/swagger-ui.html
    - **Actuator**: http://localhost:8080/actuator
 
-3. **Access the CLI** (optional):
+3. **Access the CLI** (optional, requires `SPRING_PROFILES_ACTIVE=dev`):
    ```bash
    telnet localhost 5050
    ```
@@ -194,7 +206,7 @@ hitorro:
     nlp-enabled: false
   
   cli:
-    native-enabled: true
+    native-enabled: false   # true only in the dev profile
     telnet-port: 5050
 ```
 

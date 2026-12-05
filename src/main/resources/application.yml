@@ -39,7 +39,7 @@ spring:
   # H2 Console - Web-based database management UI
   h2:
     console:
-      enabled: true
+      enabled: false  # dev profile only (application-dev.yml)
       path: /h2-console
       settings:
         trace: false
@@ -99,7 +99,7 @@ management:
       base-path: /actuator
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
 
 # Hitorro Configuration
 hitorro:
@@ -202,7 +202,7 @@ hitorro:
   # CLI Configuration
   cli:
     # Native Hitorro CLI (telnet/SSH)
-    native-enabled: true
+    native-enabled: false  # opt-in via dev profile (application-dev.yml)
     telnet-port: 5050
     ssh-port: 5022
     
