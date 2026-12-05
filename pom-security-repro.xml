@@ -30,7 +30,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
                     <includes><include>**/config/H2ConsoleConfig.java</include></includes>
-                    <testIncludes><testInclude>**/config/InsecureDefaultsTest.java</testInclude><testInclude>**/config/SecurityDefaultsTest.java</testInclude><testInclude>**/testsupport/MockMvcBasicAuthConfig.java</testInclude></testIncludes>
+                    <testIncludes><testInclude>**/config/InsecureDefaultsTest.java</testInclude><testInclude>**/config/SecurityDefaultsTest.java</testInclude><testInclude>**/config/DevProfileCliTest.java</testInclude><testInclude>**/testsupport/MockMvcBasicAuthConfig.java</testInclude></testIncludes>
                 </configuration>
             </plugin>
         </plugins>
