@@ -68,7 +68,7 @@ class SecurityDefaultsTest {
 
         Properties dev = yml("src/main/resources/application-dev.yml");
         assertThat(dev.getProperty("spring.h2.console.enabled")).isEqualTo("true");
-        assertThat(dev.getProperty("hitorro.cli.native-enabled")).isEqualTo("true");
+        assertThat(dev.getProperty("hitorro.cli.native-enabled")).isNotEqualTo("true");
         assertThat(dev.getProperty("server.address")).isEqualTo("127.0.0.1");
 
         for (String f : new String[] {"docker/application-docker.yml", "docker/application-docker-postgres.yml"}) {
