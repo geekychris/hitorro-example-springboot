@@ -29,11 +29,11 @@ spring:
   # H2 Console
   h2:
     console:
-      enabled: true
+      enabled: ${H2_CONSOLE_ENABLED:false}
       path: /h2-console
       settings:
         trace: false
-        web-allow-others: true  # Allow access from outside container
+        web-allow-others: false
   
   # JPA/Hibernate
   jpa:
@@ -131,7 +131,7 @@ hitorro:
   
   # CLI Configuration
   cli:
-    native-enabled: true
+    native-enabled: ${HITORRO_CLI_ENABLED:false}  # opt-in; telnet/ssh are unauthenticated-exposure risks
     telnet-port: 9000
     ssh-port: 9022
     spring-shell-enabled: false

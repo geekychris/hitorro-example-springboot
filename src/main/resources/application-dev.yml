@@ -1,0 +1,13 @@
+# Local development convenience. Opt in explicitly: SPRING_PROFILES_ACTIVE=dev
+# Listeners are bound to localhost only; the H2 console still requires basic auth.
+spring:
+  h2:
+    console:
+      enabled: true
+      settings:
+        web-allow-others: false
+server:
+  address: 127.0.0.1
+hitorro:
+  cli:
+    native-enabled: true
