@@ -202,7 +202,7 @@ hitorro:
   # CLI Configuration
   cli:
     # Native Hitorro CLI (telnet/SSH)
-    native-enabled: false  # opt-in via dev profile (application-dev.yml)
+    native-enabled: false  # opt-in only via HITORRO_CLI_NATIVE_ENABLED=true (not enabled by the dev profile; bind address cannot be pinned to localhost)
     telnet-port: 5050
     ssh-port: 5022
     
