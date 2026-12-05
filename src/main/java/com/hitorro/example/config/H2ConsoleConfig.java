@@ -21,6 +21,9 @@
  */
 package com.hitorro.example.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -46,6 +49,16 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 @EnableWebSecurity
 public class H2ConsoleConfig {
+
+    private static final Logger log = LoggerFactory.getLogger(H2ConsoleConfig.class);
+
+    H2ConsoleConfig(@Value("${spring.security.user.password:}") String password) {
+        if (password.isBlank()) {
+            log.warn("No spring.security.user.password (SPRING_SECURITY_USER_PASSWORD) configured: "
+                    + "Spring generates a random password at startup, so API/actuator clients "
+                    + "(UI, scripts) get 401 until credentials are set.");
+        }
+    }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
