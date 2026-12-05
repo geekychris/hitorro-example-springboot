@@ -64,6 +64,8 @@ public class TransformerRESTIntegrationTest {
         tempDir.deleteOnExit();
     }
 
+    @org.junit.jupiter.api.Disabled("needs a full HiTorro installation (stores, content types, transformer edges, NLP) under HT_BIN that CI does not have; CI uses a minimal config at src/test/resources/ht-bin")
+
     @Test
     public void testTemplateTransformationAPIAndJobExecution() throws Exception {
         String documentGuid;

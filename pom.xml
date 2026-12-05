@@ -759,6 +759,11 @@
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
 
@@ -769,6 +774,24 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- HiTorro's ServiceContext, scheduler and type system are JVM-global, so a second Spring context
+                         in the same JVM cannot start: give every test class a fresh JVM. -->
+                    <forkCount>1</forkCount>
+                    <reuseForks>false</reuseForks>
+                    <!-- Tests run on in-memory H2 regardless of any SPRING_DATASOURCE_* in the environment
+                         (system properties outrank env vars). -->
+                    <systemPropertyVariables>
+                        <spring.datasource.url>jdbc:h2:mem:testdb;MODE=MySQL;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE</spring.datasource.url>
+                        <spring.datasource.driver-class-name>org.h2.Driver</spring.datasource.driver-class-name>
+                        <spring.datasource.username>sa</spring.datasource.username>
+                        <spring.datasource.password></spring.datasource.password>
+                        <!-- HiTorro dirs inside the checkout (the yml defaults point at a developer's Mac). HT_BIN holds a minimal
+                             config/ (empty types, in-memory Quartz scheduler, no root tasks); HT_HOME is scratch space. -->
+                        <HT_BIN>${project.basedir}/src/test/resources/ht-bin</HT_BIN>
+                        <HT_HOME>${project.build.directory}/ht-home</HT_HOME>
+                    </systemPropertyVariables>
+                </configuration>
                 <executions>
                     <execution>
                         <id>default-test</id>

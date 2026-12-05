@@ -1,0 +1,21 @@
+{
+  "types": {},
+  "scheduler": {
+    "org": {
+      "quartz": {
+        "scheduler": {
+          "instanceName": "test",
+          "skipUpdateCheck": "true"
+        },
+        "threadPool": {
+          "class": "org.quartz.simpl.SimpleThreadPool",
+          "threadCount": "2"
+        },
+        "jobStore": {
+          "class": "org.quartz.simpl.RAMJobStore"
+        }
+      }
+    }
+  },
+  "roottasks": {}
+}

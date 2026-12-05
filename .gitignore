@@ -33,3 +33,5 @@ data/
 *.mv.db
 *.trace.db
 *.lock.db
+.mvn-repo/
+!src/test/resources/ht-bin/data/

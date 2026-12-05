@@ -20,6 +20,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -50,7 +51,7 @@ class JsonNodeResponseTest {
 
     @Test
     void objectNodeIsPlainJson() throws Exception {
-        mockMvc.perform(get("/api/boot4-test/object-node").accept(MediaType.APPLICATION_JSON))
+        mockMvc.perform(get("/api/boot4-test/object-node").with(user("tester")).accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(content().json(
                         "{\"type\":\"sysobject\",\"id\":{\"did\":\"d1\",\"domain\":\"demo\"},"
@@ -60,11 +61,17 @@ class JsonNodeResponseTest {
 
     @Test
     void mapHoldingJsonNodeIsPlainJson() throws Exception {
-        mockMvc.perform(get("/api/boot4-test/map").accept(MediaType.APPLICATION_JSON))
+        mockMvc.perform(get("/api/boot4-test/map").with(user("tester")).accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(content().json(
                         "{\"status\":\"success\",\"document\":{\"a\":[1,2,{\"b\":null}]}}",
                         JsonCompareMode.STRICT));
+    }
+
+    @Test
+    void apiRequiresAuthentication() throws Exception {
+        mockMvc.perform(get("/api/boot4-test/object-node").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isUnauthorized());
     }
 
     @RestController
