@@ -32,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
     "embedding.enabled=true",
     "embedding.fields=title,description"
 })
+@org.junit.jupiter.api.Disabled("needs a full HiTorro installation and a running Ollama for embeddings; neither exists in CI")
 public class SemanticSearchIntegrationTest {
 
     @Autowired

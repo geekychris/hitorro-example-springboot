@@ -581,6 +581,7 @@ public class HitorroJVSIntegrationTest {
         
         @Test
         @DisplayName("Should access clean text field (HTML scrubbed)")
+        @org.junit.jupiter.api.Disabled("needs a full HiTorro installation (stores, content types, transformer edges, NLP) under HT_BIN that CI does not have; CI uses a minimal config at src/test/resources/ht-bin")
         void shouldAccessCleanTextField() {
             String json = """
                 {
@@ -625,6 +626,7 @@ public class HitorroJVSIntegrationTest {
         
         @Test
         @DisplayName("Should access segmented field (sentence segmentation)")
+        @org.junit.jupiter.api.Disabled("needs a full HiTorro installation (stores, content types, transformer edges, NLP) under HT_BIN that CI does not have; CI uses a minimal config at src/test/resources/ht-bin")
         void shouldAccessSegmentedField() {
             String json = """
                 {
@@ -885,6 +887,8 @@ public class HitorroJVSIntegrationTest {
                 System.out.println("  This is expected if POS models are not installed");
             }
         }
+        
+        @org.junit.jupiter.api.Disabled("needs a full HiTorro installation (stores, content types, transformer edges, NLP) under HT_BIN that CI does not have; CI uses a minimal config at src/test/resources/ht-bin")
         
         @Test
         @DisplayName("Should demonstrate full NLP pipeline on sysobject")
