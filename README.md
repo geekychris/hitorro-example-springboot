@@ -43,8 +43,8 @@ This example showcases:
 > prints a random one at startup. The bundled React UI calls `/api` same-origin, so the browser prompts for
 > these credentials once. Health details are shown only to authenticated callers.
 >
-> Local-dev opt-in: `SPRING_PROFILES_ACTIVE=dev` enables the H2 console (still behind basic auth) and the CLI
-> (telnet 5050, SSH 5022) and binds the web server to 127.0.0.1. The CLI library's bind address is not
+> Local-dev opt-in: `SPRING_PROFILES_ACTIVE=dev` enables the H2 console (still behind basic auth) and binds the web server to 127.0.0.1.
+> The CLI (telnet 5050, SSH 5022) is a separate opt-in (`HITORRO_CLI_NATIVE_ENABLED=true`); its bind address is not
 > configurable here, so firewall those ports. Docker: set `H2_CONSOLE_ENABLED=true` and/or `HITORRO_CLI_ENABLED=true`
 > to opt in; the H2 console has `web-allow-others: false`, so it is reachable only from inside the container.
 
@@ -54,7 +54,7 @@ This example showcases:
    - **Swagger UI**: http://localhost:8080/swagger-ui.html
    - **Actuator**: http://localhost:8080/actuator
 
-3. **Access the CLI** (optional, requires `SPRING_PROFILES_ACTIVE=dev`):
+3. **Access the CLI** (optional, requires `HITORRO_CLI_NATIVE_ENABLED=true`):
    ```bash
    telnet localhost 5050
    ```

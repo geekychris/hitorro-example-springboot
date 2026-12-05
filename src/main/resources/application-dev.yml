@@ -1,8 +1,8 @@
 # Local development convenience. Opt in explicitly: SPRING_PROFILES_ACTIVE=dev
 # NEVER activate on a shared or production host. The web server and H2 console bind to localhost;
 # the H2 console still requires basic auth (set SPRING_SECURITY_USER_NAME / SPRING_SECURITY_USER_PASSWORD).
-# NOTE: the native telnet/SSH CLI comes from the hitorro CLI library; its bind address is not
-# configured here, so firewall ports 5050/5022 when enabling it.
+# NOTE: the native telnet/SSH CLI is NOT enabled by this profile: its bind address cannot be pinned to
+# localhost. Opt in separately with HITORRO_CLI_NATIVE_ENABLED=true and firewall ports 5050/5022.
 spring:
   h2:
     console:
@@ -11,6 +11,3 @@ spring:
         web-allow-others: false
 server:
   address: 127.0.0.1
-hitorro:
-  cli:
-    native-enabled: true
