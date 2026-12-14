@@ -148,6 +148,10 @@ hitorro:
   dms:
     enabled: true
     session-scope: prototype
+    # DMS REST API v1 at /api/v1/** (hitorro-dms-api). It has its own security chain: hdms_ API tokens,
+    # plus OIDC JWTs when spring.security.oauth2.resourceserver.jwt.* is set. OpenAPI at /api/v1/openapi.
+    api:
+      enabled: true
     
     # Database initialization from CSV files (runs when the application is ready;
     # rows are matched on their key, so re-running it updates rather than duplicates)
@@ -264,3 +268,17 @@ logging:
     com.hitorro.spring: INFO
     org.hibernate: WARN
     org.springframework.ai: DEBUG
+
+---
+# Local development (./run-local.sh, or --spring.profiles.active=local): DmsLocalBootstrap creates a DMS admin user,
+# a default file store in ./data/files and an API token in ~/.hitorro/dms-local-token (mode 600).
+spring:
+  config:
+    activate:
+      on-profile: local
+hitorro:
+  dms:
+    api:
+      bootstrap:
+        enabled: true
+        admin: admin

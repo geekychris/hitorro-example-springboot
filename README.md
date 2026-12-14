@@ -59,6 +59,32 @@ This example showcases:
    telnet localhost 5050
    ```
 
+## DMS REST API, run locally
+
+The app hosts the DMS REST API v1 at `/api/v1/**` (module `hitorro-dms-api` from hitorro-spring-boot, on
+`hitorro-basedms` 4.3.1). It covers objects (documents and folders), versions, content, ACLs, version labels,
+check-out/check-in and the audit trail. It has its own security: `hdms_` API tokens as bearer tokens, plus OIDC JWTs
+when `spring.security.oauth2.resourceserver.jwt.*` is set.
+
+```bash
+HT_BIN=~/code/hitorro-all ./run-local.sh --build      # HT_BIN: a hitorro-all checkout (config/, data/)
+TOKEN=$(cat ~/.hitorro/dms-local-token)                # written on first start, mode 600
+API=http://localhost:8080/api/v1
+curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+     -d '{"type":"folder","title":"Projects"}' $API/objects
+curl -H "Authorization: Bearer $TOKEN" "$API/objects?q=Projects"
+curl -H "Authorization: Bearer $TOKEN" -F 'file=@notes.txt' $API/objects/<guid>/contents
+curl -H "Authorization: Bearer $TOKEN" -X POST $API/objects/<guid>/versions/checkout
+```
+
+The `local` profile (the `local` section of `application.yml`, `DmsLocalBootstrap`) creates, on first start:
+- a DMS user `admin` with the admin role;
+- a default file store in `./data/files`;
+- an API token in `~/.hitorro/dms-local-token`. Delete the file to be issued a new one.
+
+The H2 database is `./data/hitorrodb`. Delete `./data` to start again. The OpenAPI description is at
+`/v3/api-docs/dms-v1` (the app's own sign-in) and in hitorro-spring-boot `hitorro-dms-api/openapi/dms-v1.yaml`.
+
 ## React UI Features
 
 The React UI provides interactive tabs for testing all features:
