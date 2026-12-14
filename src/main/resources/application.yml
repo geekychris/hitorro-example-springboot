@@ -268,3 +268,17 @@ logging:
     com.hitorro.spring: INFO
     org.hibernate: WARN
     org.springframework.ai: DEBUG
+
+---
+# Local development (./run-local.sh, or --spring.profiles.active=local): DmsLocalBootstrap creates a DMS admin user,
+# a default file store in ./data/files and an API token in ~/.hitorro/dms-local-token (mode 600).
+spring:
+  config:
+    activate:
+      on-profile: local
+hitorro:
+  dms:
+    api:
+      bootstrap:
+        enabled: true
+        admin: admin

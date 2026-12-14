@@ -77,7 +77,7 @@ curl -H "Authorization: Bearer $TOKEN" -F 'file=@notes.txt' $API/objects/<guid>/
 curl -H "Authorization: Bearer $TOKEN" -X POST $API/objects/<guid>/versions/checkout
 ```
 
-The `local` profile (`application-local.yml`, `DmsLocalBootstrap`) creates, on first start:
+The `local` profile (the `local` section of `application.yml`, `DmsLocalBootstrap`) creates, on first start:
 - a DMS user `admin` with the admin role;
 - a default file store in `./data/files`;
 - an API token in `~/.hitorro/dms-local-token`. Delete the file to be issued a new one.
