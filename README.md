@@ -62,7 +62,7 @@ This example showcases:
 ## DMS REST API, run locally
 
 The app hosts the DMS REST API v1 at `/api/v1/**` (module `hitorro-dms-api` from hitorro-spring-boot, on
-`hitorro-basedms` 4.3.0). It covers objects (documents and folders), versions, content, ACLs, version labels,
+`hitorro-basedms` 4.3.1). It covers objects (documents and folders), versions, content, ACLs, version labels,
 check-out/check-in and the audit trail. It has its own security: `hdms_` API tokens as bearer tokens, plus OIDC JWTs
 when `spring.security.oauth2.resourceserver.jwt.*` is set.
 
