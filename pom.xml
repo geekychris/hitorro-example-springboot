@@ -452,7 +452,7 @@
         <dependency>
             <groupId>com.hitorro</groupId>
             <artifactId>hitorro-spring-boot-starter</artifactId>
-            <version>4.0.0</version>
+            <version>4.1.0</version>
             <exclusions>
                 <!-- Exclude Log4j 1.x - Spring Boot uses Logback -->
                 <exclusion>
@@ -473,6 +473,14 @@
                     <artifactId>lucene-codecs</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+
+        <!-- DMS REST API v1 (/api/v1/**): objects, versions, content, ACLs, labels, check-out, audit.
+             On with hitorro.dms.api.enabled=true; authenticates hdms_ API tokens and, when configured, OIDC JWTs. -->
+        <dependency>
+            <groupId>com.hitorro</groupId>
+            <artifactId>hitorro-dms-api</artifactId>
+            <version>4.1.0</version>
         </dependency>
 
         <!-- Lucene viewer diagnostics (Luke-like tooling) -->
@@ -501,7 +509,7 @@
             <!-- 3.1.x: Hibernate 7 port (Spring Boot 4 requires Hibernate 7);
                  3.1.1 can delete a version that other versions still reference;
                  3.1.2 per-table index names (Postgres), tested on PostgreSQL and MySQL -->
-            <version>4.0.0</version>
+            <version>4.3.0</version>
             <exclusions>
                 <!-- Exclude Log4j 1.x - Spring Boot uses Logback -->
                 <exclusion>
