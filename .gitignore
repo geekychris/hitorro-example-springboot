@@ -27,6 +27,7 @@ logs/
 # Spring Boot
 spring.log
 application-local.yml
+!src/main/resources/application-local.yml
 
 # H2 Database files
 data/
@@ -35,3 +36,10 @@ data/
 *.lock.db
 .mvn-repo/
 !src/test/resources/ht-bin/data/
+!src/main/resources/data/
+# docker compose secrets (see docker_build/.env.example)
+.env
+
+# Local Maven repositories used for isolated builds
+.mvn-repo/
+.mvn-repo-iso/

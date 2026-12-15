@@ -52,6 +52,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @SpringBootTest
 @ActiveProfiles("test")
+@org.springframework.test.context.TestPropertySource(properties = "hitorro.local-tools.enabled=true")
 @DisplayName("DMS Crawler Controller Integration Tests")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class DMSCrawlerControllerTest {

@@ -3,7 +3,7 @@ package com.hitorro.example.boot4;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
-import com.hitorro.example.config.H2ConsoleConfig;
+import com.hitorro.example.config.AppSecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * through the app's configuration and security filter chain.
  */
 @WebMvcTest(JsonNodeResponseTest.JsonNodeController.class)
-@Import({JsonNodeResponseTest.JsonNodeController.class, H2ConsoleConfig.class})
+@Import({JsonNodeResponseTest.JsonNodeController.class, AppSecurityConfig.class})
 class JsonNodeResponseTest {
 
     @Autowired

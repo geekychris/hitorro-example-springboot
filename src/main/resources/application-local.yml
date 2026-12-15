@@ -1,0 +1,38 @@
+# Local development profile: ./run-local.sh, or SPRING_PROFILES_ACTIVE=local. NEVER activate on a shared host.
+#
+# - The web server binds to 127.0.0.1 only.
+# - Everything except /actuator/health and the static UI shell still needs credentials (AppSecurityConfig):
+#   APP_USER / APP_PASSWORD; with APP_PASSWORD unset Spring Boot generates a password and logs it at startup.
+# - No credentials live here: the H2 database password comes from SPRING_DATASOURCE_PASSWORD (empty by default;
+#   an existing ./data/hitorrodb created with the old built-in password needs it set), S3 keys from HITORRO_S3_*.
+# - The native telnet/SSH CLI stays off: the CLI library has no bind-address setting (see docs/CONFIGURATION.md).
+server:
+  address: 127.0.0.1
+
+spring:
+  h2:
+    console:
+      enabled: true
+      settings:
+        web-allow-others: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,hitorro
+  endpoint:
+    health:
+      show-details: when-authorized
+
+hitorro:
+  # DMS crawler, filesystem example and git tools (they read or write the server's filesystem)
+  local-tools:
+    enabled: true
+  # DmsLocalBootstrap: a DMS admin user, a default file store in ./data/files and an API token in
+  # ~/.hitorro/dms-local-token (mode 600) on first start.
+  dms:
+    api:
+      bootstrap:
+        enabled: true
+        admin: admin

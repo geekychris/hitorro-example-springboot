@@ -96,7 +96,7 @@ The type system is central to document processing:
 ### Controller Patterns
 
 #### REST Controllers
-Located in `src/main/java/com/hitorro/example/controller/` (note: some are in `/controllers/` subdirectory - naming inconsistency exists):
+Located in `src/main/java/com/hitorro/example/controller/` (one package; the old `controllers`/`services` packages were merged):
 
 - **Use Swagger/OpenAPI annotations** (`@Tag`, `@Operation`, `@Parameter`) for API documentation
 - **JVS operations require type context**: Most operations need `JsonTypeSystem.getMe().getType()` access
@@ -210,7 +210,7 @@ Forgetting these causes cryptic classpath errors and duplicate logging.
 
 ### When Adding New Controllers
 
-1. **Placement**: Create in `src/main/java/com/hitorro/example/controller/` (not `/controllers/` - the inconsistency exists but prefer `/controller/`)
+1. **Placement**: Create in `src/main/java/com/hitorro/example/controller/` 
 2. **Annotations**:
    ```java
    @RestController
@@ -264,7 +264,7 @@ Key sections:
 4. **Forgetting log exclusions**: Causes duplicate logging and classpath issues
 5. **Not refreshing searcher**: Newly indexed documents won't appear in search results
 6. **Using `create` for ddl-auto**: Drops all data on every restart
-7. **Wrong controller directory**: Inconsistency exists between `/controller/` and `/controllers/`
+7. **Wrong controller directory**: controllers live only in `controller/` (and services in `service/`)
 8. **Type system not initialized**: Trying to use `JsonTypeSystem` before Hitorro services load
 9. **React build not copied**: Spring Boot can't serve UI if `dist/` not in `src/main/resources/static/`
 10. **Wrong API method signature**: `searcher.search()` takes offset/limit/facetDims, not just limit
@@ -279,10 +279,9 @@ hitorro-example-springboot/
 │   │   ├── SearchController.java          # Lucene search integration
 │   │   ├── JVSController.java             # Type system operations
 │   │   └── ...
-│   ├── controllers/                       # Some controllers here (inconsistency)
 │   ├── commands/                          # @CommandDef implementations
 │   ├── entities/                          # Custom DMS entities
-│   ├── services/                          # Application services
+│   ├── service/                           # Application services
 │   └── logging/                           # Structured logging
 ├── src/main/resources/
 │   ├── application.yml                    # Spring + Hitorro configuration
@@ -318,9 +317,16 @@ hitorro-example-springboot/
 
 ## Key External Documentation
 
-- **START_HERE.md**: Quickstart guide for Docker deployment
-- **SEARCH_EXAMPLE.md**: Lucene integration examples and API reference
-- **STRUCTURED_LOGGING_DEMO.md**: Kafka-based structured logging guide
-- **react-app/README.md**: Frontend development guide
-- **docker_build/README.md**: Docker build scripts documentation
+- **README.md**: what it is, how to run it, security defaults, links
+- **docs/architecture.md**: runtime role and security model; **docs/CONFIGURATION.md**: every env var
+- **docs/search.md**, **docs/structured-logging.md**, **docs/react-app.md**, **docs/docker-build.md**: topic guides
+- **docs/jvs-playground.md**: the ported JVS features (NLP, retrieval, features, pipelines, unittime, wire)
 - Swagger UI: http://localhost:8080/swagger-ui.html (when running)
+
+## Security rules for changes (HITORRO-82)
+
+- Default-deny: never add a catch-all `permitAll()`. `/api/v1/**` belongs to hitorro-dms-api's own chain.
+- Anything that reads or writes arbitrary server paths, or opens a shell/console, goes behind
+  `hitorro.local-tools.enabled` (on only in `application-local.yml`, bound to 127.0.0.1).
+- No credentials in `application.yml`: use `${ENV_VAR:}` placeholders; local-only switches go in `application-local.yml` (never credentials).
+- Markdown lives in `docs/`; the repo root keeps only README.md and AGENTS.md (`DocLayoutTest` enforces it).

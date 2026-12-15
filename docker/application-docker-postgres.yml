@@ -22,7 +22,7 @@ spring:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/hitorrodb}
     driver-class-name: org.postgresql.Driver
     username: ${SPRING_DATASOURCE_USERNAME:hitorro}
-    password: ${SPRING_DATASOURCE_PASSWORD:hitorro_password}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
     hikari:
       maximum-pool-size: 20
       minimum-idle: 5
@@ -69,11 +69,11 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,hitorro-commands
+        include: health
       base-path: /actuator
   endpoint:
     health:
-      show-details: when-authorized
+      show-details: never
   health:
     diskspace:
       enabled: true

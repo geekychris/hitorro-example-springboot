@@ -13,8 +13,8 @@ NC='\033[0m'
 
 IMAGE_NAME="hitorro-app:latest"
 CONTAINER_NAME="hitorro-app"
-DOCKERFILE="/Users/chris/hitorro/hitorro-example-springboot/docker_build/Dockerfile-with-ui"
-BUILD_CONTEXT="/Users/chris/hitorro"
+DOCKERFILE="${HITORRO_HOME:?set HITORRO_HOME}/hitorro-example-springboot/docker_build/Dockerfile-with-ui"
+BUILD_CONTEXT="$HITORRO_HOME"
 
 echo -e "${BLUE}Starting Hitorro Container (6000 Port Range)${NC}"
 echo "=========================================="

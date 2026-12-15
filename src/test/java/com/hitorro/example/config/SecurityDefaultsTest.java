@@ -35,7 +35,7 @@ class SecurityDefaultsTest {
 
     @Configuration
     @EnableWebMvc
-    @Import(H2ConsoleConfig.class)
+    @Import(AppSecurityConfig.class)
     static class Cfg {
         // Stands in for Spring Boot's spring.security.user.* auto-configuration.
         @Bean
@@ -59,17 +59,22 @@ class SecurityDefaultsTest {
     }
 
     @Test
-    void onlyDevProfileEnablesCliAndH2ConsoleAndItIsNotActivatedByDefault() {
+    void onlyLocalProfileEnablesCliH2ConsoleAndLocalToolsAndItIsNotActivatedByDefault() {
         Properties base = yml("src/main/resources/application.yml");
         assertThat(base.getProperty("spring.profiles.active")).isNull();
         assertThat(base.getProperty("spring.profiles.include")).isNull();
         assertThat(base.getProperty("spring.h2.console.enabled")).isEqualTo("false");
         assertThat(base.getProperty("hitorro.cli.native-enabled")).isEqualTo("false");
+        assertThat(base.getProperty("hitorro.local-tools.enabled")).isEqualTo("false");
+        assertThat(base.getProperty("management.endpoints.web.exposure.include")).isEqualTo("health");
+        assertThat(base.getProperty("management.endpoint.health.show-details")).isEqualTo("never");
 
-        Properties dev = yml("src/main/resources/application-dev.yml");
-        assertThat(dev.getProperty("spring.h2.console.enabled")).isEqualTo("true");
-        assertThat(dev.getProperty("hitorro.cli.native-enabled")).isEqualTo("true");
-        assertThat(dev.getProperty("server.address")).isEqualTo("127.0.0.1");
+        assertThat(new java.io.File("src/main/resources/application-dev.yml")).doesNotExist();
+        Properties local = yml("src/main/resources/application-local.yml");
+        assertThat(local.getProperty("spring.h2.console.enabled")).isEqualTo("true");
+        assertThat(local.getProperty("spring.h2.console.settings.web-allow-others")).isEqualTo("false");
+        assertThat(local.getProperty("hitorro.local-tools.enabled")).isEqualTo("true");
+        assertThat(local.getProperty("server.address")).isEqualTo("127.0.0.1");
 
         for (String f : new String[] {"docker/application-docker.yml", "docker/application-docker-postgres.yml"}) {
             Properties p = yml(f);
@@ -79,7 +84,23 @@ class SecurityDefaultsTest {
                 assertThat(h2).as(f).contains(":false}");
             }
             assertThat(p.getProperty("spring.h2.console.settings.web-allow-others", "false")).as(f).isEqualTo("false");
+            assertThat(p.getProperty("management.endpoints.web.exposure.include")).as(f).isEqualTo("health");
         }
+    }
+
+    @Test
+    void baseConfigCarriesNoLiteralCredentialsOrDeveloperPaths() throws Exception {
+        String yml = Files.readString(Path.of("src/main/resources/application.yml"));
+        assertThat(yml).doesNotContain("minioadmin").doesNotContain("/" + "Users/")
+                .doesNotContainPattern("password:\\s*hitorro\\b");
+        Properties base = yml("src/main/resources/application.yml");
+        assertThat(base.getProperty("spring.datasource.password")).isEqualTo("${SPRING_DATASOURCE_PASSWORD:}");
+        assertThat(base.getProperty("hitorro.filesystem.s3.secret-key")).isEqualTo("${HITORRO_S3_SECRET_KEY:}");
+        assertThat(Files.readString(Path.of("src/main/java/com/hitorro/example/config/AppSecurityConfig.java"))
+                .replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?s)/\\*\\*.*?\\*/", "")
+                .lines().filter(l -> !l.trim().startsWith("*") && !l.trim().startsWith("//"))
+                .filter(l -> l.contains("anyRequest()")).toList())
+                .allSatisfy(l -> assertThat(l).contains("authenticated()"));
     }
 
     @Test

@@ -16,7 +16,7 @@ echo -e "${BLUE}Building ALL Hitorro Modules${NC}"
 echo "======================================"
 echo ""
 
-cd /Users/chris/hitorro
+cd "${HITORRO_HOME:?set HITORRO_HOME}"
 
 echo -e "${YELLOW}Step 1: Building all non-Spring modules from parent POM...${NC}"
 mvn clean install -Dmaven.test.skip=true -B -pl '!hitorro-spring-boot,!hitorro-example-springboot'
