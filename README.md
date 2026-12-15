@@ -62,7 +62,7 @@ This example showcases:
 ## DMS REST API, run locally
 
 The app hosts the DMS REST API v1 at `/api/v1/**` (module `hitorro-dms-api` from hitorro-spring-boot, on
-`hitorro-basedms` 4.5.0). It covers objects (documents and folders), versions, content, ACLs, version labels,
+`hitorro-basedms` 4.5.1). It covers objects (documents and folders), versions, content, ACLs, version labels,
 check-out/check-in and the audit trail, and (since hitorro-spring-boot 4.3.0) virtual documents, assemblies,
 diff/render and lifecycles. It has its own security: `hdms_` API tokens as bearer tokens, plus OIDC JWTs
 when `spring.security.oauth2.resourceserver.jwt.*` is set.
@@ -84,7 +84,7 @@ The `local` profile (the `local` section of `application.yml`, `DmsLocalBootstra
 - an API token in `~/.hitorro/dms-local-token`. Delete the file to be issued a new one.
 
 The H2 database is `./data/hitorrodb`. Delete `./data` to start again. The OpenAPI description is at
-`/v3/api-docs/dms-v1` (the app's own sign-in) and in hitorro-spring-boot `hitorro-dms-api/openapi/dms-v1.yaml`.
+`/api-docs/dms-v1` (YAML: `/api-docs.yaml/dms-v1`; public, no token needed, since hitorro-spring-boot 4.4.0) and in hitorro-spring-boot `hitorro-dms-api/openapi/dms-v1.yaml`.
 
 ## React UI Features
 

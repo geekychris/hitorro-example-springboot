@@ -149,7 +149,7 @@ hitorro:
     enabled: true
     session-scope: prototype
     # DMS REST API v1 at /api/v1/** (hitorro-dms-api). It has its own security chain: hdms_ API tokens,
-    # plus OIDC JWTs when spring.security.oauth2.resourceserver.jwt.* is set. OpenAPI at /api/v1/openapi.
+    # plus OIDC JWTs when spring.security.oauth2.resourceserver.jwt.* is set. OpenAPI spec (public) at /api-docs/dms-v1.
     api:
       enabled: true
     
