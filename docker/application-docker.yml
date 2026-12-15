@@ -24,7 +24,7 @@ spring:
     url: ${SPRING_DATASOURCE_URL:jdbc:h2:file:/var/lib/hitorro/data/hitorrodb;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
     driver-class-name: org.h2.Driver
     username: ${SPRING_DATASOURCE_USERNAME:sa}
-    password: ${SPRING_DATASOURCE_PASSWORD:hitorro}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
   
   # H2 Console
   h2:
@@ -66,11 +66,11 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,hitorro-commands
+        include: health
       base-path: /actuator
   endpoint:
     health:
-      show-details: when-authorized
+      show-details: never
   health:
     diskspace:
       enabled: true

@@ -19,6 +19,7 @@ import com.hitorro.util.json.JsonValues;
 /**
  * Git repository management, commit browsing, tagging, and PR tools.
  */
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "hitorro.local-tools.enabled", havingValue = "true")
 @RestController
 @RequestMapping("/api/gittools")
 @CrossOrigin(origins = "*")

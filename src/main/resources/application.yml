@@ -12,6 +12,13 @@ spring:
   application:
     name: hitorro-example
 
+  # Login for the example UI and /api/** (HTTP basic). /api/v1/** (DMS API) uses its own tokens/OIDC.
+  # APP_PASSWORD unset => Spring Boot generates a password and logs it at startup.
+  security:
+    user:
+      name: ${APP_USER:app}
+      password: ${APP_PASSWORD:}
+
   # HTTP JSON goes through Boot's Jackson 3 mapper; hitorro-spring-boot-starter 4.0.0 gives it
   # the JSON format Boot's Jackson 2 mapper had (spring.jackson.use-jackson2-defaults etc.).
   http:
@@ -31,15 +38,17 @@ spring:
   
   # H2 Database Configuration - File-based (persistent)
   datasource:
-    url: jdbc:h2:file:./data/hitorrodb;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-    driver-class-name: org.h2.Driver
-    username: sa
-    password: hitorro
+    # Credentials come from the environment (see docs/CONFIGURATION.md); dev defaults live in application-local.yml.
+    # An existing ./data/hitorrodb created with the old built-in password needs SPRING_DATASOURCE_PASSWORD set to it.
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:file:./data/hitorrodb;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME:org.h2.Driver}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
   
   # H2 Console - Web-based database management UI
   h2:
     console:
-      enabled: false  # dev profile only (application-dev.yml)
+      enabled: false  # local profile only (application-local.yml)
       path: /h2-console
       settings:
         trace: false
@@ -55,8 +64,12 @@ spring:
     show-sql: false  # Disable SQL logging (too verbose)
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.H2Dialect
-        globally_quoted_identifiers: true
+        # No explicit dialect: Hibernate detects it from the JDBC URL (H2 by default, PostgreSQL or MySQL via
+        # SPRING_DATASOURCE_URL), as hitorro-spring-boot does for basedms's own SessionFactory.
+        # No global quoting: basedms's HibernateService runs a second SessionFactory with unquoted SQL, so quoted
+        # mixed-case names ("commitCount") break it on PostgreSQL (basedms README, "Two SessionFactories in a
+        # Spring Boot app"). Keep PhysicalNamingStrategyStandardImpl above for the same reason.
+        globally_quoted_identifiers: false
         format_sql: true  # Pretty-print SQL
   
   # Spring AI Ollama Configuration
@@ -95,14 +108,19 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,hitorro
+        include: health   # the local profile adds info,metrics,hitorro
       base-path: /actuator
   endpoint:
     health:
-      show-details: when-authorized
+      show-details: never
 
 # Hitorro Configuration
 hitorro:
+  # Endpoints that read or write the server's filesystem (DMS crawler, filesystem example, git tools).
+  # Off by default; the local profile turns them on.
+  local-tools:
+    enabled: false
+
   # AI Service Configuration (for translation, summarization, Q&A)
   ai:
     enabled: true  # Enable AI service (requires Ollama running)
@@ -116,8 +134,8 @@ hitorro:
   
   # Core Hitorro paths - RECOMMENDED: Set these in application.yml
   # These will be automatically converted to HT_BIN and HT_HOME system properties
-  ht-bin: /Users/chris/hitorro      # Hitorro installation directory (contains config/, types/, etc.)
-  ht-home: /Users/chris/hthome      # Hitorro home directory (runtime data, logs, cache)
+  ht-bin: ${HT_BIN:${user.home}/hitorro}  # HiTorro installation directory (config/, types/, ...)
+  ht-home: ${HT_HOME:${user.home}/hthome}  # HiTorro home directory (runtime data, logs, cache)
   
   # Service Configuration
   services:
@@ -199,14 +217,14 @@ hitorro:
       enabled: false  # Set to true to enable S3 filesystem
       endpoint: http://localhost:9000  # MinIO local, or https://s3.wasabisys.com for Wasabi
       bucket: hitorro-data
-      access-key: minioadmin
-      secret-key: minioadmin
+      access-key: ${HITORRO_S3_ACCESS_KEY:}
+      secret-key: ${HITORRO_S3_SECRET_KEY:}
       ssl-enabled: false  # true for production, false for local MinIO
   
   # CLI Configuration
   cli:
     # Native Hitorro CLI (telnet/SSH)
-    native-enabled: false  # opt-in via dev profile (application-dev.yml)
+    native-enabled: false  # opt-in via the local profile (application-local.yml)
     telnet-port: 5050
     ssh-port: 5022
     
@@ -268,17 +286,3 @@ logging:
     com.hitorro.spring: INFO
     org.hibernate: WARN
     org.springframework.ai: DEBUG
-
----
-# Local development (./run-local.sh, or --spring.profiles.active=local): DmsLocalBootstrap creates a DMS admin user,
-# a default file store in ./data/files and an API token in ~/.hitorro/dms-local-token (mode 600).
-spring:
-  config:
-    activate:
-      on-profile: local
-hitorro:
-  dms:
-    api:
-      bootstrap:
-        enabled: true
-        admin: admin

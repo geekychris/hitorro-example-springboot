@@ -9,7 +9,7 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)" 
-STRUCTURED_LOGGING_HOME="/Users/chris/code/warp_experiments/done/structured-logging"
+STRUCTURED_LOGGING_HOME="${STRUCTURED_LOGGING_HOME:?set STRUCTURED_LOGGING_HOME}"
 
 CONFIG_NAME=$1
 LOGGER_NAME=${2:-""}

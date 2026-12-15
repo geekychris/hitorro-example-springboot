@@ -1,7 +1,8 @@
 version: '3.8'
 
 # Alternative docker-compose configuration using PostgreSQL instead of H2
-# Usage: docker-compose -f docker-compose-postgres.yml up
+# Usage: POSTGRES_PASSWORD=... docker-compose -f docker-compose-postgres.yml up
+#   or put POSTGRES_PASSWORD in docker_build/.env (git-ignored; copy .env.example). No password is stored here.
 
 services:
   postgres:
@@ -9,8 +10,8 @@ services:
     container_name: hitorro-postgres
     environment:
       - POSTGRES_DB=hitorrodb
-      - POSTGRES_USER=hitorro
-      - POSTGRES_PASSWORD=hitorro_password
+      - POSTGRES_USER=${POSTGRES_USER:-hitorro}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
@@ -20,7 +21,7 @@ services:
       - hitorro-network
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hitorro"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-hitorro}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -46,8 +47,8 @@ services:
       # PostgreSQL Configuration
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/hitorrodb
       - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver
-      - SPRING_DATASOURCE_USERNAME=hitorro
-      - SPRING_DATASOURCE_PASSWORD=hitorro_password
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER:-hitorro}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
       
       # JPA Configuration
       - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.PostgreSQLDialect

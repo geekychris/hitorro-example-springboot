@@ -29,7 +29,7 @@ class InsecureDefaultsTest {
 
     @Configuration
     @EnableWebMvc
-    @Import(H2ConsoleConfig.class)
+    @Import(AppSecurityConfig.class)
     static class Cfg {}
 
     @Autowired WebApplicationContext ctx;

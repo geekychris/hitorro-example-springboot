@@ -25,7 +25,7 @@ services:
       # Database Configuration (H2 file-based)
       - SPRING_DATASOURCE_URL=jdbc:h2:file:/var/lib/hitorro/data/hitorrodb;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
       - SPRING_DATASOURCE_USERNAME=sa
-      - SPRING_DATASOURCE_PASSWORD=hitorro
+      - SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD:?set SPRING_DATASOURCE_PASSWORD}
       
       # JPA Configuration
       - SPRING_JPA_HIBERNATE_DDL_AUTO=update

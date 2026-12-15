@@ -54,7 +54,7 @@ function CrawlerForm({
   isLoading: boolean;
 }) {
   const [formData, setFormData] = useState<CrawlRequest>({
-    path: '/Users/chris/hitorro/data',
+    path: './data',
     recursive: true,
     maxDepth: 3,
   });

@@ -46,6 +46,7 @@ import java.util.*;
 /**
  * DMS Crawler Controller - Crawls filesystem and creates hierarchical document structure in DMS.
  */
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "hitorro.local-tools.enabled", havingValue = "true")
 @RestController
 @RequestMapping("/api/dms/crawler")
 @Tag(name = "DMS Crawler", description = "Crawl filesystem and import into DMS as hierarchical documents")

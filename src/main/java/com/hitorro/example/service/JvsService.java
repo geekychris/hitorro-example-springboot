@@ -1,0 +1,365 @@
+package com.hitorro.example.service;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
+import com.hitorro.jsontypesystem.Field;
+import com.hitorro.jsontypesystem.Group;
+import com.hitorro.jsontypesystem.JVS;
+import com.hitorro.jsontypesystem.JVSMerger;
+import com.hitorro.jsontypesystem.JVSValidator;
+import com.hitorro.jsontypesystem.JsonTypeSystem;
+import com.hitorro.jsontypesystem.Type;
+import com.hitorro.jsontypesystem.propreaders.JVSProperties;
+import com.hitorro.util.core.Env;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.tartarus.snowball.SnowballStemmer;
+import org.tartarus.snowball.ext.*;
+
+import jakarta.annotation.PostConstruct;
+import java.io.File;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import com.hitorro.util.json.JsonValues;
+
+@Service
+public class JvsService {
+
+    private static final Logger log = LoggerFactory.getLogger(JvsService.class);
+
+    private boolean typeSystemAvailable = false;
+    private final Map<String, SnowballStemmer> stemmers = new ConcurrentHashMap<>();
+    private String ollamaUrl = "http://localhost:11434";
+    private String ollamaModel = "llama3.2";
+
+    public JvsService() {
+        stemmers.put("en", new EnglishStemmer());
+        stemmers.put("de", new GermanStemmer());
+        stemmers.put("fr", new FrenchStemmer());
+        stemmers.put("es", new SpanishStemmer());
+        stemmers.put("nl", new DutchStemmer());
+        stemmers.put("pt", new PortugueseStemmer());
+        stemmers.put("it", new ItalianStemmer());
+        stemmers.put("sv", new SwedishStemmer());
+    }
+
+    @PostConstruct
+    public void init() {
+        // The runtime (hitorro-spring-boot-starter) has already configured HT_BIN/HT_HOME, the global
+        // properties and the language table; this service must not overwrite them.
+        try {
+            JsonTypeSystem.getMe();
+            typeSystemAvailable = true;
+            log.info("Type system available");
+        } catch (Exception | Error e) {
+            log.error("Type system not available: {}", e.getMessage(), e);
+            typeSystemAvailable = false;
+        }
+
+        // Configure Ollama
+        ollamaUrl = System.getProperty("ollama.url", System.getenv().getOrDefault("OLLAMA_URL", ollamaUrl));
+        ollamaModel = System.getProperty("ollama.model", System.getenv().getOrDefault("OLLAMA_MODEL", ollamaModel));
+    }
+
+    // ─── Type System ───────────────────────────────────────────────
+
+    public boolean isTypeSystemAvailable() { return typeSystemAvailable; }
+
+    public List<String> listTypes() {
+        List<String> types = new ArrayList<>();
+        String htBin = System.getProperty("HT_BIN", System.getenv("HT_BIN"));
+        for (String path : htBin == null ? new String[]{"config/types"}
+                : new String[]{htBin + "/config/types", "config/types"}) {
+            File typesDir = new File(path);
+            if (typesDir.isDirectory()) {
+                File[] files = typesDir.listFiles();
+                if (files != null) {
+                    for (File f : files) {
+                        if (f.getName().endsWith(".json")) types.add(f.getName().replace(".json", ""));
+                    }
+                }
+                break;
+            }
+        }
+        Collections.sort(types);
+        return types;
+    }
+
+    public Map<String, Object> getTypeDefinition(String typeName) {
+        if (!typeSystemAvailable) return null;
+        Type type = JsonTypeSystem.getMe().getType(typeName);
+        if (type == null) return null;
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("name", type.getName());
+        Type superType = type.getSuper();
+        if (superType != null) result.put("superType", superType.getName());
+        result.put("primitive", type.isPrimitiveType());
+        if (type.isPrimitiveType() && type.getPrimitiveType() != null) {
+            result.put("primitiveType", type.getPrimitiveType().name());
+        }
+
+        List<Map<String, Object>> fields = new ArrayList<>();
+        JsonNode metaNode = type.getMetaNode();
+        if (metaNode != null && metaNode.has("fields") && metaNode.get("fields").isArray()) {
+            for (JsonNode fn : metaNode.get("fields")) {
+                fields.add(describeFieldNode(fn));
+            }
+        }
+        result.put("fields", fields);
+        return result;
+    }
+
+    private Map<String, Object> describeFieldNode(JsonNode fn) {
+        Map<String, Object> info = new LinkedHashMap<>();
+        info.put("name", fn.has("name") ? JsonValues.asText(fn.get("name")) : "?");
+        if (fn.has("type")) info.put("type", JsonValues.asText(fn.get("type")));
+        info.put("vector", fn.has("vector") && JsonValues.asBoolean(fn.get("vector")));
+        info.put("i18n", fn.has("i18n") && JsonValues.asBoolean(fn.get("i18n")));
+        info.put("dynamic", fn.has("dynamic"));
+        if (fn.has("dynamic")) {
+            Map<String, Object> dynInfo = new LinkedHashMap<>();
+            JsonNode dyn = fn.get("dynamic");
+            if (dyn.has("class")) dynInfo.put("className", JsonValues.asText(dyn.get("class")));
+            if (dyn.has("fields") && dyn.get("fields").isArray()) {
+                List<String> deps = new ArrayList<>();
+                dyn.get("fields").forEach(d -> deps.add(JsonValues.asText(d)));
+                dynInfo.put("dependsOn", deps);
+            }
+            info.put("dynamicInfo", dynInfo);
+        }
+        if (fn.has("groups") && fn.get("groups").isArray()) {
+            List<Map<String, Object>> groups = new ArrayList<>();
+            for (JsonNode gn : fn.get("groups")) {
+                Map<String, Object> gi = new LinkedHashMap<>();
+                if (gn.has("name")) gi.put("name", JsonValues.asText(gn.get("name")));
+                if (gn.has("method")) gi.put("method", JsonValues.asText(gn.get("method")));
+                if (gn.has("tags") && gn.get("tags").isArray()) {
+                    List<String> tags = new ArrayList<>();
+                    gn.get("tags").forEach(t -> tags.add(JsonValues.asText(t)));
+                    gi.put("tags", tags);
+                }
+                groups.add(gi);
+            }
+            info.put("groups", groups);
+        }
+        return info;
+    }
+
+    // ─── Propaccess Path Navigation ──────────────────────────────────
+
+    public Map<String, Object> getValueAtPath(String json, String path) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        try {
+            JVS doc = JVS.read(json);
+            result.put("path", path);
+            if (doc.getType() != null) {
+                result.put("typeName", doc.getType().getName());
+            }
+            JsonNode value = doc.get(path);
+            if (value == null || value.isMissingNode()) {
+                result.put("found", false);
+                result.put("value", null);
+            } else {
+                result.put("found", true);
+                result.put("value", value);
+                result.put("nodeType", value.getNodeType().name());
+            }
+        } catch (Exception e) {
+            result.put("found", false);
+            result.put("error", e.getMessage());
+        }
+        return result;
+    }
+
+    // ─── Document Operations ───────────────────────────────────────
+
+    public JVS createDocument(String json) {
+        JVS doc = JVS.read(json);
+        doc.set("_meta.processed", true);
+        doc.set("_meta.timestamp", System.currentTimeMillis());
+        if (doc.getType() != null) doc.set("_meta.typeName", doc.getType().getName());
+        return doc;
+    }
+
+    public JVS mergeDocuments(String baseJson, String overlayJson) {
+        JVS base = JVS.read(baseJson);
+        JVS overlay = JVS.read(overlayJson);
+        JVSMerger.merge(base.getJsonNode(), overlay.getJsonNode());
+        return base;
+    }
+
+    public Map<String, Object> validateDocument(String json) {
+        JVS doc = JVS.read(json);
+        Map<String, Object> result = new LinkedHashMap<>();
+        Type type = doc.getType();
+        if (type == null) {
+            result.put("valid", false);
+            result.put("error", "No type found. Set 'type' field to e.g. 'core_sysobject'");
+            return result;
+        }
+        result.put("typeName", type.getName());
+        List<JVSValidator.Violation> violations = JVSValidator.validate(doc, type);
+        result.put("valid", violations.isEmpty());
+        if (!violations.isEmpty()) {
+            result.put("violations", violations.stream()
+                .map(v -> Map.of("level", v.level().name(), "path", v.path(), "message", v.message()))
+                .toList());
+        }
+        return result;
+    }
+
+    // ─── Enrichment with Dynamic Fields ────────────────────────────
+
+    public Map<String, Object> enrichDocument(String json, String tags) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        try {
+            JVS doc = JVS.read(json);
+            result.put("original", doc.getJsonNode());
+
+            Type type = doc.getType();
+            if (type == null) {
+                result.put("error", "No type found. Set 'type' field (e.g. 'core_sysobject')");
+                return result;
+            }
+            result.put("typeName", type.getName());
+
+            // Use the projection framework to enrich
+            String[] tagArray = (tags != null && !tags.isEmpty())
+                ? tags.split(",") : new String[]{"basic"};
+
+            JvsEnrichMapper enrichMapper = new JvsEnrichMapper(tagArray);
+            JVS enriched = enrichMapper.enrich(doc);
+
+            result.put("enriched", enriched.getJsonNode());
+            result.put("tags", tagArray);
+        } catch (Exception e) {
+            log.error("Enrichment failed", e);
+            result.put("error", e.getClass().getSimpleName() + ": " + e.getMessage());
+        }
+        return result;
+    }
+
+    // ─── NLP Stemming ──────────────────────────────────────────────
+
+    public String stemText(String text, String language) {
+        SnowballStemmer stemmer = stemmers.getOrDefault(language, stemmers.get("en"));
+        String[] words = text.split("\\s+");
+        StringBuilder sb = new StringBuilder();
+        synchronized (stemmer) {
+            for (String word : words) {
+                String clean = word.replaceAll("[^\\p{L}]", "").toLowerCase();
+                if (!clean.isEmpty()) {
+                    if (!sb.isEmpty()) sb.append(" ");
+                    stemmer.setCurrent(clean);
+                    stemmer.stem();
+                    sb.append(stemmer.getCurrent());
+                }
+            }
+        }
+        return sb.toString();
+    }
+
+    // ─── AI Translation (Ollama) ───────────────────────────────────
+
+    public Map<String, Object> translateDocument(String json, List<String> mlsFields,
+                                                  String sourceLang, List<String> targetLangs) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        long start = System.currentTimeMillis();
+        try {
+            JVS doc = JVS.read(json);
+            result.put("original", doc.getJsonNode());
+            result.put("sourceLanguage", sourceLang);
+            result.put("targetLanguages", targetLangs);
+
+            // Build MLS field paths (e.g. "title" -> "title.mls")
+            List<String> mlsFieldPaths = mlsFields.stream()
+                    .map(f -> f.endsWith(".mls") ? f : f + ".mls")
+                    .toList();
+
+            com.hitorro.jsontypesystem.JVS2JVSTranslationMapper mapper =
+                    com.hitorro.jsontypesystem.JVS2JVSTranslationMapper.builder()
+                    .translator(this::callOllamaTranslate)
+                    .sourceLanguage(sourceLang)
+                    .targetLanguages(targetLangs)
+                    .mlsFields(mlsFieldPaths)
+                    .build();
+
+            mapper.apply(doc);
+
+            result.put("translated", doc.getJsonNode());
+            result.put("success", true);
+        } catch (Exception e) {
+            log.error("Translation failed", e);
+            result.put("success", false);
+            result.put("error", e.getMessage());
+        }
+        result.put("translationTimeMs", System.currentTimeMillis() - start);
+        return result;
+    }
+
+    public String callOllamaTranslate(String text, String sourceLang, String targetLang) {
+        try {
+            String langName = getLanguageName(targetLang);
+            String prompt = "Translate the following text from " + getLanguageName(sourceLang) +
+                " to " + langName + ". Return ONLY the translated text, no explanations:\n\n" + text;
+
+            ObjectNode body = JsonNodeFactory.instance.objectNode();
+            body.put("model", ollamaModel);
+            body.put("prompt", prompt);
+            body.put("stream", false);
+
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(ollamaUrl + "/api/generate"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
+                .build();
+
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            JsonNode responseJson = new com.hitorro.util.json.String2JsonMapper().apply(response.body());
+            if (responseJson != null && responseJson.has("response")) {
+                return JsonValues.asText(responseJson.get("response")).trim();
+            }
+            return "[Translation unavailable - Ollama returned no response]";
+        } catch (Exception e) {
+            return "[Translation unavailable - " + e.getMessage() + "]";
+        }
+    }
+
+    public Map<String, Object> getTranslationStatus() {
+        Map<String, Object> status = new LinkedHashMap<>();
+        try {
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(ollamaUrl + "/api/tags"))
+                .GET().build();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            status.put("available", response.statusCode() == 200);
+            status.put("url", ollamaUrl);
+            status.put("model", ollamaModel);
+        } catch (Exception e) {
+            status.put("available", false);
+            status.put("error", e.getMessage());
+        }
+        return status;
+    }
+
+    private String getLanguageName(String code) {
+        return switch (code) {
+            case "en" -> "English"; case "de" -> "German"; case "es" -> "Spanish";
+            case "fr" -> "French"; case "it" -> "Italian"; case "pt" -> "Portuguese";
+            case "ja" -> "Japanese"; case "zh" -> "Chinese"; case "ko" -> "Korean";
+            case "ar" -> "Arabic"; case "ru" -> "Russian"; case "nl" -> "Dutch";
+            case "pl" -> "Polish"; case "sv" -> "Swedish"; case "da" -> "Danish";
+            default -> code;
+        };
+    }
+}

@@ -33,7 +33,7 @@ interface Commit {
 
 export default function GitToolsPage() {
   const queryClient = useQueryClient();
-  const [scanRoot, setScanRoot] = useState('/Users/chris');
+  const [scanRoot, setScanRoot] = useState('');
   const [selectedRepo, setSelectedRepo] = useState<number | null>(null);
   const [tagFilter, setTagFilter] = useState('');
   const [searchFilter, setSearchFilter] = useState('');

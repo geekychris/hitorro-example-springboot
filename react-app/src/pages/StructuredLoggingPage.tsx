@@ -460,7 +460,7 @@ export default function StructuredLoggingPage() {
             <h4>Step 4: Restart Spark Consumer</h4>
             <p>If you want data to appear in Iceberg tables:</p>
             <ul>
-              <li>cd /Users/chris/code/warp_experiments/done/structured-logging</li>
+              <li>cd $STRUCTURED_LOGGING_HOME</li>
               <li>./start-consumer.sh</li>
             </ul>
           </div>

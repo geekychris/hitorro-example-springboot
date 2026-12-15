@@ -26,6 +26,12 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <hitorro.version>4.0.0</hitorro.version>
+        <!-- The JVS playground's engine switches (/api/jvs/project, /api/admin/engines) need hitorro-core and
+             hitorro-jsontypesystem 4.1.1 (Propaccess.setStrategy). They are declared explicitly because
+             hitorro-streams would otherwise pull in hitorro-core 4.0.0. hitorro-index 4.1.0 builds Lucene plans
+             on the PLAN engine and refuses an index method that lucene_fields.json does not define. -->
+        <hitorro.engines.version>4.1.1</hitorro.engines.version>
+        <hitorro.index.version>4.1.0</hitorro.index.version>
         <lucene.version>9.12.0</lucene.version>
         <spring-ai.version>2.0.3</spring-ai.version>
     </properties>
@@ -483,6 +489,40 @@
             <version>4.4.0</version>
         </dependency>
 
+        <!-- HiTorro core and type system at the versions the engine switches need (see properties) -->
+        <dependency>
+            <groupId>com.hitorro</groupId>
+            <artifactId>hitorro-core</artifactId>
+            <version>${hitorro.engines.version}</version>
+            <exclusions>
+                <exclusion><groupId>org.slf4j</groupId><artifactId>slf4j-reload4j</artifactId></exclusion>
+                <exclusion><groupId>ch.qos.reload4j</groupId><artifactId>reload4j</artifactId></exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.hitorro</groupId>
+            <artifactId>hitorro-jsontypesystem</artifactId>
+            <version>${hitorro.engines.version}</version>
+            <exclusions>
+                <exclusion><groupId>org.slf4j</groupId><artifactId>slf4j-reload4j</artifactId></exclusion>
+                <exclusion><groupId>ch.qos.reload4j</groupId><artifactId>reload4j</artifactId></exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- Ported from hitorro-jvs-example-springboot: retrieval pipeline and feature extraction/indexing -->
+        <dependency>
+            <groupId>com.hitorro</groupId><artifactId>hitorro-retrieval</artifactId><version>${hitorro.version}</version>
+            <exclusions>
+                <exclusion><groupId>org.slf4j</groupId><artifactId>slf4j-reload4j</artifactId></exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.hitorro</groupId><artifactId>hitorro-features</artifactId><version>${hitorro.version}</version>
+            <exclusions>
+                <exclusion><groupId>org.slf4j</groupId><artifactId>slf4j-reload4j</artifactId></exclusion>
+            </exclusions>
+        </dependency>
+
         <!-- Lucene viewer diagnostics (Luke-like tooling) -->
         <dependency>
             <groupId>com.hitorro</groupId><artifactId>hitorro-luceneviewer</artifactId><version>4.0.0</version>
@@ -642,7 +682,7 @@
         
         <!-- Hitorro Index (for Lucene-based search and indexing) -->
         <dependency>
-            <groupId>com.hitorro</groupId><artifactId>hitorro-index</artifactId><version>4.0.0</version>
+            <groupId>com.hitorro</groupId><artifactId>hitorro-index</artifactId><version>${hitorro.index.version}</version>
             <exclusions>
                 <!-- Exclude Log4j 1.x - Spring Boot uses Logback -->
                 <exclusion>
@@ -760,6 +800,18 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- PostgresRuntimeTest: boots the app on PostgreSQL (skipped when no Docker daemon is reachable).
+             Versions come from Spring Boot's dependency management (Testcontainers 2.x). -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

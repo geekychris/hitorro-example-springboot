@@ -110,7 +110,7 @@ public class TransformerRegistrationTest {
     private void testEdgesFileDirectly() {
         try {
             // Read the edges.csv file
-            java.io.File edgesFile = new java.io.File(System.getProperty("HT_BIN", "/Users/chris/hitorro") + "/data/transcoder/edges.csv");
+            java.io.File edgesFile = new java.io.File(System.getProperty("HT_BIN", System.getProperty("user.home") + "/hitorro") + "/data/transcoder/edges.csv");
             assertThat(edgesFile).exists();
             
             List<String> lines = java.nio.file.Files.readAllLines(edgesFile.toPath());

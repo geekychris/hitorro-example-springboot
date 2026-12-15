@@ -6,8 +6,8 @@
 set -e
 
 # Configuration
-STRUCTURED_LOGGING_HOME="/Users/chris/code/warp_experiments/done/structured-logging"
-HITORRO_EXAMPLE="/Users/chris/hitorro/hitorro-example-springboot"
+STRUCTURED_LOGGING_HOME="${STRUCTURED_LOGGING_HOME:?set STRUCTURED_LOGGING_HOME}"
+HITORRO_EXAMPLE="${HITORRO_HOME:?set HITORRO_HOME}/hitorro-example-springboot"
 
 LOGGER_NAME=$1
 
