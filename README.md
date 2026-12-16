@@ -75,9 +75,10 @@ Credentials come from the environment, never from `application.yml`; see [docs/C
 ## DMS REST API, run locally
 
 The app hosts the DMS REST API v1 at `/api/v1/**` (module `hitorro-dms-api` from hitorro-spring-boot, on
-`hitorro-basedms` 4.5.1). It covers objects (documents and folders), versions, content, ACLs, version labels,
-check-out/check-in and the audit trail, and (since hitorro-spring-boot 4.3.0) virtual documents, assemblies,
-diff/render and lifecycles. It has its own security: `hdms_` API tokens as bearer tokens, plus OIDC JWTs
+`hitorro-basedms` 4.6.0). It covers objects (documents and folders), versions, content, ACLs, version labels,
+check-out/check-in and the audit trail, (since hitorro-spring-boot 4.3.0) virtual documents, assemblies,
+diff/render and lifecycles, and (since 4.5.0) rendition management (list, attach, delete, transform), the
+transformations a format or file allows, the assemblies of a document, and reordering or rebinding children. It has its own security: `hdms_` API tokens as bearer tokens, plus OIDC JWTs
 when `spring.security.oauth2.resourceserver.jwt.*` is set.
 
 ```bash
