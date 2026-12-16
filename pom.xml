@@ -458,7 +458,7 @@
         <dependency>
             <groupId>com.hitorro</groupId>
             <artifactId>hitorro-spring-boot-starter</artifactId>
-            <version>4.4.0</version>
+            <version>4.4.1</version>
             <exclusions>
                 <!-- Exclude Log4j 1.x - Spring Boot uses Logback -->
                 <exclusion>
@@ -486,7 +486,7 @@
         <dependency>
             <groupId>com.hitorro</groupId>
             <artifactId>hitorro-dms-api</artifactId>
-            <version>4.4.0</version>
+            <version>4.4.1</version>
         </dependency>
 
         <!-- HiTorro core and type system at the versions the engine switches need (see properties) -->
