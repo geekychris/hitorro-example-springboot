@@ -75,12 +75,14 @@ Credentials come from the environment, never from `application.yml`; see [docs/C
 ## DMS REST API, run locally
 
 The app hosts the DMS REST API v1 at `/api/v1/**` (module `hitorro-dms-api` from hitorro-spring-boot, on
-`hitorro-basedms` 4.7.0). It covers objects (documents and folders), versions, content, ACLs, version labels,
+`hitorro-basedms` 4.8.0). It covers objects (documents and folders), versions, content, ACLs, version labels,
 check-out/check-in and the audit trail, (since hitorro-spring-boot 4.3.0) virtual documents, assemblies,
 diff/render and lifecycles, and (since 4.5.0) rendition management (list, attach, delete, transform), the
 transformations a format or file allows, the assemblies of a document, reordering or rebinding children, and (since 4.6.0)
-replacing a file's primary content in place without a new version (`PUT /api/v1/contents/{id}/primary`). It has its own security: `hdms_` API tokens as bearer tokens, plus OIDC JWTs
-when `spring.security.oauth2.resourceserver.jwt.*` is set.
+replacing a file's primary content in place without a new version (`PUT /api/v1/contents/{id}/primary`), and (since 4.8.0)
+full-text and attribute search (`GET /api/v1/search`, admin re-index `POST /api/v1/admin/search/reindex`). It has its own
+security: `hdms_` API tokens as bearer tokens, plus OIDC JWTs when `hitorro.dms.api.oidc.issuer-uri` and `audience` are set
+(since 4.7.0: single sign-on, first-sign-in provisioning and `POST /api/v1/session`; see the hitorro-spring-boot README).
 
 ```bash
 TOKEN=$(cat ~/.hitorro/dms-local-token)                # written by the local profile on first start, mode 600
